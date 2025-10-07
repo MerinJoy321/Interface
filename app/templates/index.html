@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Underwater Rover Interface</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar navbar-dark bg-dark">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">
+                    <i class="fas fa-robot"></i> Underwater Rover Interface
+                </span>
+                <div class="d-flex">
+                    <span class="badge bg-success me-2" id="connection-status">Connected</span>
+                    <span class="text-light" id="current-time"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Dashboard -->
+        <div class="container-fluid mt-3">
+            <div class="row">
+                <!-- Left Column - Video Feeds -->
+                <div class="col-lg-6">
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-video"></i> Video Feeds</h5>
+                            <div>
+                                <button class="btn btn-sm btn-success" id="start-video">
+                                    <i class="fas fa-play"></i> Start
+                                </button>
+                                <button class="btn btn-sm btn-danger" id="stop-video">
+                                    <i class="fas fa-stop"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="video-container">
+                                        <img id="front-camera" src="" alt="Front Camera" class="img-fluid">
+                                        <div class="video-overlay">
+                                            <span class="badge bg-primary">Front Camera</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="video-container">
+                                        <img id="bottom-camera" src="" alt="Bottom Camera" class="img-fluid">
+                                        <div class="video-overlay">
+                                            <span class="badge bg-info">Bottom Camera</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map View -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-map"></i> Map View</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="map" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Controls and Telemetry -->
+                <div class="col-lg-6">
+                    <!-- System Status -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-info-circle"></i> System Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="status-item">
+                                        <span class="status-label">MAVLink:</span>
+                                        <span class="badge" id="mavlink-status">Disconnected</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="status-label">Video:</span>
+                                        <span class="badge" id="video-status">Stopped</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="status-item">
+                                        <span class="status-label">Logging:</span>
+                                        <span class="badge" id="logging-status">Stopped</span>
+                                    </div>
+                                    <div class="status-item">
+                                        <span class="status-label">Mode:</span>
+                                        <span class="badge" id="flight-mode">Unknown</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Control Panel -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-gamepad"></i> Control Panel</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Sample Collection</h6>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-primary" id="trigger-syringe1">
+                                            <i class="fas fa-syringe"></i> Syringe 1
+                                        </button>
+                                        <button class="btn btn-primary" id="trigger-syringe2">
+                                            <i class="fas fa-syringe"></i> Syringe 2
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Robotic Arm</h6>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-warning" id="open-arm">
+                                            <i class="fas fa-hand-paper"></i> Open
+                                        </button>
+                                        <button class="btn btn-warning" id="close-arm">
+                                            <i class="fas fa-hand-rock"></i> Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Lights</h6>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-light" id="lights-on">
+                                            <i class="fas fa-lightbulb"></i> On
+                                        </button>
+                                        <button class="btn btn-dark" id="lights-off">
+                                            <i class="fas fa-lightbulb"></i> Off
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Emergency</h6>
+                                    <div class="d-grid">
+                                        <button class="btn btn-danger btn-lg" id="emergency-stop">
+                                            <i class="fas fa-exclamation-triangle"></i> EMERGENCY STOP
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Display -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line"></i> Telemetry</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Latitude:</span>
+                                        <span id="latitude">--</span>
+                                    </div>
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Longitude:</span>
+                                        <span id="longitude">--</span>
+                                    </div>
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Depth:</span>
+                                        <span id="depth">--</span> m
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Battery:</span>
+                                        <span id="battery-voltage">--</span> V
+                                    </div>
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Remaining:</span>
+                                        <span id="battery-remaining">--</span>%
+                                    </div>
+                                    <div class="telemetry-item">
+                                        <span class="telemetry-label">Heading:</span>
+                                        <span id="heading">--</span>°
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Logging -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-database"></i> Data Logging</h5>
+                            <div>
+                                <button class="btn btn-sm btn-success" id="start-logging">
+                                    <i class="fas fa-play"></i> Start
+                                </button>
+                                <button class="btn btn-sm btn-danger" id="stop-logging">
+                                    <i class="fas fa-stop"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="logging-item">
+                                        <span class="logging-label">Samples:</span>
+                                        <span id="sample-count">0</span>
+                                    </div>
+                                    <div class="logging-item">
+                                        <span class="logging-label">Telemetry:</span>
+                                        <span id="telemetry-count">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-sm btn-outline-primary" id="export-data">
+                                        <i class="fas fa-download"></i> Export
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" id="view-logs">
+                                        <i class="fas fa-list"></i> View Logs
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

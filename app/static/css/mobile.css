@@ -1,0 +1,322 @@
+/* Mobile Optimization Styles for Underwater Rover Interface */
+
+/* Mobile-first responsive design */
+@media (max-width: 768px) {
+    /* Navigation adjustments */
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    
+    .navbar .d-flex {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    
+    .navbar .badge {
+        margin-bottom: 5px;
+    }
+
+    /* Container adjustments */
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    /* Card adjustments */
+    .card {
+        margin-bottom: 15px;
+    }
+    
+    .card-header {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+
+    /* Video container mobile layout */
+    .video-container {
+        height: 150px;
+        margin-bottom: 10px;
+    }
+    
+    .video-container img {
+        height: 150px;
+        object-fit: cover;
+    }
+    
+    .video-overlay .badge {
+        font-size: 0.7rem;
+        padding: 0.3em 0.5em;
+    }
+
+    /* Map adjustments */
+    #map {
+        height: 250px;
+    }
+
+    /* Control buttons mobile layout */
+    .btn {
+        font-size: 0.85rem;
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 8px;
+    }
+    
+    .btn-lg {
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    /* Emergency stop button */
+    #emergency-stop {
+        font-size: 1rem;
+        padding: 0.75rem;
+        margin-bottom: 10px;
+    }
+
+    /* Status and telemetry adjustments */
+    .status-item,
+    .telemetry-item,
+    .logging-item {
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+        padding: 3px 0;
+    }
+    
+    .status-label,
+    .telemetry-label,
+    .logging-label {
+        font-size: 0.75rem;
+    }
+
+    /* Badge adjustments */
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.3em 0.5em;
+    }
+
+    /* Grid layout adjustments */
+    .row {
+        margin-left: -5px;
+        margin-right: -5px;
+    }
+    
+    .col-lg-6,
+    .col-md-6 {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    /* Modal adjustments */
+    .modal-dialog {
+        margin: 10px;
+    }
+    
+    .modal-content {
+        font-size: 0.9rem;
+    }
+    
+    .table {
+        font-size: 0.8rem;
+    }
+
+    /* Alert adjustments */
+    .alert {
+        font-size: 0.85rem;
+        padding: 0.75rem;
+        margin-bottom: 10px;
+    }
+
+    /* Tooltip adjustments */
+    .tooltip {
+        font-size: 0.75rem;
+    }
+}
+
+/* Extra small devices (phones, 576px and down) */
+@media (max-width: 576px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1rem;
+    }
+    
+    .navbar .text-light {
+        font-size: 0.8rem;
+    }
+
+    /* Video containers */
+    .video-container {
+        height: 120px;
+    }
+    
+    .video-container img {
+        height: 120px;
+    }
+
+    /* Map */
+    #map {
+        height: 200px;
+    }
+
+    /* Buttons */
+    .btn {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+    }
+    
+    .btn-sm {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+    }
+
+    /* Cards */
+    .card-header h5 {
+        font-size: 0.9rem;
+    }
+    
+    .card-body {
+        padding: 10px;
+    }
+
+    /* Status items */
+    .status-item,
+    .telemetry-item,
+    .logging-item {
+        font-size: 0.75rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .status-item .badge,
+    .telemetry-item span:last-child,
+    .logging-item span:last-child {
+        margin-top: 2px;
+    }
+
+    /* Emergency stop */
+    #emergency-stop {
+        font-size: 0.9rem;
+        padding: 0.6rem;
+    }
+}
+
+/* Landscape orientation adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+    .video-container {
+        height: 100px;
+    }
+    
+    .video-container img {
+        height: 100px;
+    }
+    
+    #map {
+        height: 150px;
+    }
+    
+    .card-body {
+        padding: 10px;
+    }
+}
+
+/* Touch-friendly adjustments */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger touch targets */
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    .btn-sm {
+        min-height: 36px;
+        min-width: 36px;
+    }
+
+    /* Remove hover effects on touch devices */
+    .btn:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Larger clickable areas */
+    .video-overlay {
+        padding: 10px;
+    }
+    
+    .video-overlay .badge {
+        padding: 0.5em 0.8em;
+        font-size: 0.8rem;
+    }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .video-container img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #1a1a1a;
+        color: #ffffff;
+    }
+    
+    .card {
+        background-color: #2d2d2d;
+        border-color: #404040;
+    }
+    
+    .card-header {
+        background-color: #404040;
+    }
+    
+    .navbar-dark {
+        background-color: #1a1a1a !important;
+    }
+    
+    .table {
+        color: #ffffff;
+    }
+    
+    .table-striped > tbody > tr:nth-of-type(odd) > td {
+        background-color: #3d3d3d;
+    }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .badge,
+    .alert {
+        transition: none;
+    }
+    
+    #emergency-stop {
+        animation: none;
+    }
+}
+
+/* Print styles */
+@media print {
+    .navbar,
+    .btn,
+    .video-container,
+    #map {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #000;
+        box-shadow: none;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa !important;
+        color: #000 !important;
+    }
+}

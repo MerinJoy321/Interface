@@ -1,0 +1,23 @@
+2025-09-07 01:04:13,500 - __main__ - INFO - Starting Underwater Rover Interface...
+2025-09-07 01:04:21,659 - data_logger - INFO - Database initialized successfully
+2025-09-07 01:16:16,990 - __main__ - INFO - Starting Underwater Rover Interface...
+2025-09-07 01:16:19,032 - data_logger - INFO - Database initialized successfully
+2025-09-07 01:23:25,634 - __main__ - INFO - Starting Underwater Rover Interface...
+2025-09-07 01:23:27,651 - data_logger - INFO - Database initialized successfully
+2025-09-07 01:28:08,119 - app.data_logger - INFO - Database initialized successfully
+2025-09-07 01:28:42,531 - __main__ - INFO - Starting Underwater Rover Interface...
+2025-09-07 01:28:44,691 - app.data_logger - INFO - Database initialized successfully
+2025-09-07 01:29:41,904 - engineio.server - ERROR - 'Session is disconnected' 1yM964bJwUfFQo8ZAAAA (further occurrences of this error will be logged with level INFO)
+2025-09-07 01:33:40,866 - app.data_logger - INFO - Data exported to exports/samples_20250907_013340.csv
+2025-09-07 01:34:09,062 - app.video_stream - INFO - Video streaming stopped
+2025-10-07 14:08:53,471 - __main__ - INFO - Starting Underwater Rover Interface...
+2025-10-07 14:08:59,344 - app.data_logger - INFO - Database initialized successfully
+2025-10-07 14:12:51,488 - app.data_logger - INFO - Data exported to exports/samples_20251007_141251.csv
+2025-10-07 14:12:54,488 - app.data_logger - INFO - Data exported to exports/samples_20251007_141254.csv
+2025-10-07 14:12:55,105 - app.data_logger - INFO - Data exported to exports/samples_20251007_141255.csv
+2025-10-07 14:12:55,247 - app.data_logger - INFO - Data exported to exports/samples_20251007_141255.csv
+2025-10-07 14:12:56,587 - app.data_logger - INFO - Data exported to exports/samples_20251007_141256.csv
+2025-10-07 14:12:57,750 - app.data_logger - INFO - Data exported to exports/samples_20251007_141257.csv
+2025-10-07 14:12:58,285 - app.data_logger - INFO - Data exported to exports/samples_20251007_141258.csv
+2025-10-07 14:12:58,490 - app.data_logger - INFO - Data exported to exports/samples_20251007_141258.csv
+2025-10-07 14:13:14,662 - app.data_logger - INFO - Data exported to exports/samples_20251007_141314.csv

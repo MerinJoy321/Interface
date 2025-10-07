@@ -1,0 +1,213 @@
+# Underwater Rover Custom Interface Architecture
+
+## System Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           GROUND STATION                                    │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                     Web Dashboard                                   │   │
+│  │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐   │   │
+│  │  │Video Feed 1 │ │Video Feed 2 │ │ Telemetry   │ │   Controls  │   │   │
+│  │  │             │ │             │ │ - Depth     │ │ - Syringe 1 │   │   │
+│  │  │             │ │             │ │ - Battery   │ │ - Syringe 2 │   │   │
+│  │  │             │ │             │ │ - GPS       │ │ - Rob. Arm  │   │   │
+│  │  └─────────────┘ └─────────────┘ │ - Heading   │ │ - Lights    │   │   │
+│  │                                  └─────────────┘ └─────────────┘   │   │
+│  │  ┌─────────────────────────────────────────────────────────────┐   │   │
+│  │  │                    Map View                                 │   │   │
+│  │  │  - Current position                                         │   │   │
+│  │  │  - Sample collection points                                 │   │   │
+│  │  │  - Mission waypoints                                        │   │   │
+│  │  └─────────────────────────────────────────────────────────────┘   │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+                              WiFi/Ethernet
+                                    │
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              ROVER                                          │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │               Raspberry Pi Companion Computer                       │   │
+│  │                                                                     │   │
+│  │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐   │   │
+│  │  │Web Server   │ │MAVLink      │ │Video        │ │Data Logger  │   │   │
+│  │  │(Flask/      │ │Handler      │ │Streaming    │ │(GPS+Time+   │   │   │
+│  │  │FastAPI)     │ │(MAVSDK)     │ │(GStreamer)  │ │Actions)     │   │   │
+│  │  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘   │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                    │                                        │
+│                              MAVLink UART/USB                              │
+│                                    │                                        │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │                         Pixhawk                                     │   │
+│  │                       (ArduSub)                                     │   │
+│  │                                                                     │   │
+│  │  Servo Outputs:                                                     │   │
+│  │  - Channel 9:  Syringe 1                                           │   │
+│  │  - Channel 10: Syringe 2                                           │   │
+│  │  - Channel 11: Robotic Arm                                         │   │
+│  │  - Channel 12: Additional actuator                                 │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+## Technology Stack
+
+### Backend (Raspberry Pi)
+- **Web Server**: Flask or FastAPI (Python)
+- **MAVLink Communication**: MAVSDK-Python
+- **Video Streaming**: GStreamer → WebRTC/MJPEG
+- **Database**: SQLite for logging
+- **Real-time Communication**: WebSocket
+
+### Frontend (Web Dashboard)
+- **Framework**: React.js or Vue.js (or plain HTML/JS)
+- **Map**: Leaflet.js or OpenLayers
+- **Video**: WebRTC or HTML5 video elements
+- **UI Components**: Bootstrap or Tailwind CSS
+- **Real-time**: WebSocket client
+
+## Component Details
+
+### 1. Raspberry Pi Web Server
+
+```python
+# Flask app structure
+app/
+├── main.py              # Flask app entry point
+├── mavlink_handler.py   # MAVLink communication
+├── video_stream.py      # Camera streaming
+├── data_logger.py       # GPS/telemetry logging
+├── routes/
+│   ├── api.py          # REST API endpoints
+│   ├── websocket.py    # Real-time communication
+│   └── controls.py     # Actuator control endpoints
+├── static/             # Web dashboard files
+│   ├── js/
+│   ├── css/
+│   └── index.html
+└── templates/
+```
+
+### 2. API Endpoints
+
+**Control Endpoints:**
+```
+POST /api/control/syringe1/trigger
+POST /api/control/syringe2/trigger  
+POST /api/control/arm/open
+POST /api/control/arm/close
+POST /api/control/lights/toggle
+```
+
+**Telemetry Endpoints:**
+```
+GET  /api/telemetry/current
+GET  /api/telemetry/battery
+GET  /api/telemetry/position
+```
+
+**Data Logging:**
+```
+GET  /api/logs/samples
+POST /api/logs/sample    # Log sample collection
+```
+
+### 3. MAVLink Integration
+
+**Servo Control Commands:**
+```python
+# Using MAVSDK-Python
+async def trigger_syringe(channel, pwm_value):
+    await drone.action.set_actuator(channel, pwm_value)
+    
+# Alternative: Direct MAVLink command
+await drone.action.do_set_servo(channel, pwm_value)
+```
+
+**Telemetry Monitoring:**
+```python
+async def monitor_telemetry():
+    async for position in drone.telemetry.position():
+        # Broadcast to web clients via WebSocket
+        socketio.emit('position_update', {
+            'lat': position.latitude_deg,
+            'lon': position.longitude_deg,
+            'depth': position.relative_altitude_m
+        })
+```
+
+### 4. Web Dashboard Features
+
+**Main Control Panel:**
+- Large buttons for sample collection
+- Status indicators (armed/disarmed, mode, battery)
+- Emergency stop button
+
+**Video Feeds:**
+- Dual camera streams (front/bottom view)
+- Picture-in-picture mode
+- Recording controls
+
+**Map Integration:**
+- Real-time rover position
+- Sample collection markers
+- Mission waypoint planning
+
+**Data Logging Panel:**
+- Sample collection history
+- Export logs as CSV
+- Real-time telemetry graphs
+
+## Implementation Phases
+
+### Phase 1: Basic Control (Week 1)
+1. Set up Flask web server on RPi
+2. Implement MAVSDK-Python MAVLink connection
+3. Create basic web interface with 3 buttons
+4. Test servo control commands
+
+### Phase 2: Telemetry & Video (Week 2)
+1. Add telemetry streaming (position, battery, depth)
+2. Implement camera streaming
+3. Add WebSocket for real-time updates
+4. Create telemetry dashboard
+
+### Phase 3: Data Logging (Week 3)
+1. Implement GPS/timestamp logging
+2. Sample collection tracking
+3. Export functionality
+4. Map integration
+
+### Phase 4: Advanced Features (Week 4)
+1. Mission planning
+2. Autonomous sampling patterns
+3. Advanced controls (lights, additional sensors)
+4. Mobile optimization
+
+## Team Integration
+
+**Team 1 (Hardware):**
+- Define servo control signals and pin mappings
+- Provide hardware interface specifications
+- Test actuator responses
+
+**Team 2 (Software - You):**
+- Implement web server and MAVLink communication
+- Create user interface and control logic
+- Integrate with Team 3's logging requirements
+
+**Team 3 (GPS/Logging):**
+- Define data logging format
+- Implement location capture logic
+- Create data export functionality
+
+## Deployment Strategy
+
+1. **Development**: Test on laptop with SITL
+2. **Integration**: Deploy to Raspberry Pi with real Pixhawk
+3. **Field Testing**: Test in controlled water environment
+4. **Dam Deployment**: Final deployment with backup systems
+
+This architecture gives you complete control over the interface while being lightweight and reliable for underwater operations.

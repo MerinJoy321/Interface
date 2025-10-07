@@ -1,0 +1,2 @@
+id,timestamp,sample_id,latitude,longitude,depth,syringe_number,volume_collected,water_temperature,ph_level,notes
+1,2025-10-07 08:40:40,TEST_SAMPLE_001,0.0,0.0,1.0,1,10.0,,,
